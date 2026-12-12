@@ -107,8 +107,8 @@ const VALID_RARITIES: Rarity[] = ['C', 'U', 'R', 'E', 'L', 'M'];
 const AUTO_RECYCLE_THRESHOLD_RARITIES: Rarity[] = ['C', 'U', 'R', 'E'];
 
 export const DEFAULT_SETTINGS: KyaraSettings = {
-  masterEnabled: true,
-  autoSellEnabled: true,
+  masterEnabled: false,
+  autoSellEnabled: false,
   autoSellStrategy: 'recent20_median',
   autoSellMode: 'adaptive',
   autoSellCheapBelow: 12,
@@ -127,7 +127,7 @@ export const DEFAULT_SETTINGS: KyaraSettings = {
   autoSellRepriceDiscountPct: 6,
   wishlistAutoBuyEnabled: false,
   speculateHoldSurging: true,
-  autoRecycleEnabled: true,
+  autoRecycleEnabled: false,
   autoRecycleRarities: ['C', 'U', 'R'],
   autoRecycleKeepCopies: 1,
   autoRecycleMaxNetByRarity: {},
@@ -167,7 +167,7 @@ export const DEFAULT_SETTINGS: KyaraSettings = {
   loopIntervalSec: 45,
   notificationsEnabled: true,
   soundEnabled: false,
-  dryRun: false,
+  dryRun: true,
   language: 'fr',
   renaissanceFocusEnabled: false,
   renaissanceTargetRarities: ['C', 'U', 'R', 'E'],
