@@ -24,12 +24,28 @@ export const state = {
 
 export async function loadSettings(): Promise<KyaraSettings> {
   try {
-    const { settings } = (await chrome.storage.local.get('settings')) as { settings?: Partial<KyaraSettings> };
+    const stored = (await chrome.storage.local.get(['settings', 'kmSafetyDefaultsV1'])) as {
+      settings?: Partial<KyaraSettings>;
+      kmSafetyDefaultsV1?: boolean;
+    };
+    const settings = stored.settings;
     state.currentSettings = normalizeSettings(settings);
-    setLanguage(state.currentSettings.language || 'auto');
-    if (!settings) {
+
+    // One-time safety migration: older releases enabled destructive/market automation by default.
+    // Stop the autopilot, selling and recycling once after upgrade; the user must opt in again.
+    if (!stored.kmSafetyDefaultsV1) {
+      state.currentSettings = {
+        ...state.currentSettings,
+        masterEnabled: false,
+        autoSellEnabled: false,
+        autoRecycleEnabled: false,
+        dryRun: true
+      };
+      await chrome.storage.local.set({ kmSafetyDefaultsV1: true, settings: state.currentSettings });
+    } else if (!settings) {
       await chrome.storage.local.set({ settings: state.currentSettings });
     }
+    setLanguage(state.currentSettings.language || 'auto');
   } catch {
     state.currentSettings = { ...DEFAULT_SETTINGS, masterEnabled: false, dryRun: true };
   }
