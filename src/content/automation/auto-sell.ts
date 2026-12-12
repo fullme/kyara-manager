@@ -172,8 +172,9 @@ export async function executeAutoSell(dashboard: any, ledger?: CardLedger, optio
       );
       const canRecycle = settings.autoRecycleEnabled && recycleRarities.includes(cand.rarity);
 
-      const canRecycleThroughTurbo = avail.spare > 0 && ev.sellProfile?.turbo;
-      if (ev.canAutoRecycle && canRecycle && (ev.matchesAutoRecycleThreshold || canRecycleThroughTurbo)) {
+      // Turbo liquidity is never sufficient evidence to destroy a card.
+      // Automatic recycling requires an explicit per-rarity net threshold.
+      if (ev.canAutoRecycle && canRecycle && ev.matchesAutoRecycleThreshold) {
         const recQty = avail.recyclable ?? avail.spare;
         if (recQty <= 0 || !book.reserve(cand.characterId, recQty, 'recycle')) continue;
         const done = await recycleCopies(
