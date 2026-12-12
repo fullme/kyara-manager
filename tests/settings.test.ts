@@ -36,6 +36,14 @@ describe('settings migrations', () => {
     const legacyUnset = normalizeSettings({ autoSellIncludeL: undefined });
     expect(legacyUnset.autoSellIncludeL).toBe(false);
   });
+  it('safely disables legacy default automation and recycling once after upgrade', async () => {
+    const { mockChrome } = await import('./chrome');
+    mockChrome({ settings: { masterEnabled: true, autoSellEnabled: true, autoRecycleEnabled: true, dryRun: false } });
+    const { loadSettings } = await import('../src/content/state');
+    const loaded = await loadSettings();
+    expect(loaded).toMatchObject({ masterEnabled: false, autoSellEnabled: false, autoRecycleEnabled: false, dryRun: true });
+    expect((await chrome.storage.local.get('kmSafetyDefaultsV1')).kmSafetyDefaultsV1).toBe(true);
+  });
   it('disables real automation if persisted settings cannot be read', async () => {
     vi.stubGlobal('chrome', { storage: { local: { get: async () => { throw new Error('storage unavailable'); } } } });
     const { loadSettings } = await import('../src/content/state');
